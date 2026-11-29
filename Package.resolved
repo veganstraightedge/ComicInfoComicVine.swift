@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/veganstraightedge/ComicInfo.swift.git",
       "state" : {
-        "revision" : "0b795c42bc954cac430311fd0c1927bd1b8c6233",
-        "version" : "1.10.0"
+        "revision" : "92c7c1e9a9940fc1153463787fd63bbab2f21001",
+        "version" : "1.11.0"
       }
     },
     {
