@@ -8,7 +8,7 @@ Looks up comic details in [Comic Vine](https://comicvine.gamespot.com), for [Com
 
 ```swift
 dependencies: [
-  .package(url: "https://github.com/veganstraightedge/ComicInfoComicVine.swift.git", from: "0.1.0")
+  .package(url: "https://github.com/veganstraightedge/ComicInfoComicVine.swift.git", from: "0.2.0")
 ]
 ```
 
