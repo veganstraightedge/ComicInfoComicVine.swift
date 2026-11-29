@@ -29,6 +29,7 @@ let updated = issue.fillingBlanks(from: found)
 - `matches(for:)` needs a Series and a Number; `missingDetails(for:)` says so when either is blank.
 - It searches every series whose name matches, so a recent series with a common name isn't missed, and ranks the matches by series name, then cover year.
 - `issue(for:)` reads the issue and its series: title, cover year and month, publisher, issue count, summary (as plain text), credits by role, characters, teams, locations, story arcs, and the issue's Comic Vine page as its web link.
+- `issue(at:)` reads the same from an issue's Comic Vine page, such as `https://comicvine.gamespot.com/saga-1/4000-321297/`, with no search. It's `nil` for any other URL.
 
 ## Terms
 

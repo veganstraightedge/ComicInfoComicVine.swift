@@ -29,4 +29,14 @@ struct LiveComicVineTests {
     #expect(found.publisher == "Image")
     #expect(found.writer?.contains("Brian K. Vaughan") == true)
   }
+
+  @Test func testSagaNumberOneIsReadFromItsPage() async throws {
+    let issue = ComicInfo.Issue(number: "1", series: "Saga", year: 2012)
+    let page = try #require(try await comicVine.matches(for: issue).first?.siteURL)
+
+    let found = try #require(try await comicVine.issue(at: page))
+    #expect(found.series == "Saga")
+    #expect(found.number == "1")
+    #expect(found.webLinks == [page.absoluteString])
+  }
 }

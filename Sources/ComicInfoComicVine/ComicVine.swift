@@ -75,6 +75,28 @@ public struct ComicVine: ComicInfo.MetadataSource {
 
   public func issue(for match: ComicInfo.Match) async throws -> ComicInfo.Issue {
     guard let id = Int(match.id) else { throw ComicVineError.api("No issue with the ID \(match.id)") }
+    return try await issue(id: id)
+  }
+
+  /// The issue whose Comic Vine page is `url`, such as
+  /// `https://comicvine.gamespot.com/saga-1/4000-321297/`, or `nil` for any other URL.
+  ///
+  /// The page's last path part, `4000-` and the issue's ID, is what's read; the slug before it
+  /// isn't.
+  public func issue(at url: URL) async throws -> ComicInfo.Issue? {
+    guard url.host() == homeURL.host(), let id = Self.issueID(url.lastPathComponent) else { return nil }
+    return try await issue(id: id)
+  }
+
+  /// Comic Vine's issue `id`, from a page's last path part, `4000-` then the ID.
+  private static func issueID(_ pathPart: String) -> Int? {
+    let prefix = "4000-"
+    guard pathPart.hasPrefix(prefix) else { return nil }
+    return Int(pathPart.dropFirst(prefix.count))
+  }
+
+  /// The issue with Comic Vine's `id`, and its series.
+  private func issue(id: Int) async throws -> ComicInfo.Issue {
     let found = try await client.issue(id)
     let volume = try await client.volume(found.volume.id)
     return IssueMapping(issue: found, volume: volume).issue

@@ -55,6 +55,36 @@ struct ComicVineTests {
     #expect(found.webLinks == [match.siteURL!.absoluteString])
   }
 
+  @Test func testAnIssuePageURLReadsTheIssue() async throws {
+    let page = "https://comicvine.gamespot.com/cory-doctorows-futuristic-tales-of-the-here-and-no/4000-140529/"
+    let url = try #require(URL(string: page))
+
+    let found = try #require(try await comicVine.issue(at: url))
+
+    #expect(found.series == "Cory Doctorow's Futuristic Tales of the Here and Now")
+    #expect(found.number == "1")
+    #expect(found.title == "Anda's Game")
+    #expect(found.webLinks == [page])
+  }
+
+  @Test func testAnIssuePageURLIsReadWithoutItsSlashOrSlug() async throws {
+    let unslashed = try #require(URL(string: "https://comicvine.gamespot.com/anything/4000-140529"))
+    #expect(try await comicVine.issue(at: unslashed)?.number == "1")
+  }
+
+  @Test func testOtherURLsAreNotComicVinesIssues() async throws {
+    let pages = [
+      "https://comicvine.gamespot.com/cory-doctorows-futuristic-tales-of-the-here-and-no/4050-23437/",
+      "https://comicvine.gamespot.com/cory-doctorows-futuristic-tales-of-the-here-and-no/4000-abc/",
+      "https://comicvine.gamespot.com/",
+      "https://example.org/cory-doctorows-futuristic-tales-of-the-here-and-no/4000-140529/",
+    ]
+    for page in pages {
+      let url = try #require(URL(string: page))
+      #expect(try await comicVine.issue(at: url) == nil, "\(page)")
+    }
+  }
+
   @Test func testCreditsGoToTheirRoles() async throws {
     let match = try #require(try await comicVine.matches(for: issue).first)
     let found = try await comicVine.issue(for: match)
