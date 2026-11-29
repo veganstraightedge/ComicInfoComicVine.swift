@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-28
+
 ### Added
 
 - **Live API tests**, run against the real Comic Vine API when `COMIC_VINE_API_KEY` is set and skipped when it isn't.
