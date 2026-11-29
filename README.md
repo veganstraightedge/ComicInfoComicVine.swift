@@ -51,6 +51,12 @@ script/format   # swift format --in-place
 
 The tests answer every request with a recorded Comic Vine response from `Tests/ComicInfoComicVineTests/Fixtures/`, so they need no key or network.
 
+`LiveComicVineTests` also call the real API, when `COMIC_VINE_API_KEY` holds an API key. Without it, they're skipped:
+
+```sh
+COMIC_VINE_API_KEY=your-key script/test
+```
+
 ## License
 
 [MIT](LICENSE.md)
