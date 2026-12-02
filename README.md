@@ -8,7 +8,7 @@ Looks up comic details in [Comic Vine](https://comicvine.gamespot.com), for [Com
 
 ```swift
 dependencies: [
-  .package(url: "https://github.com/veganstraightedge/ComicInfoComicVine.swift.git", from: "0.2.0")
+  .package(url: "https://github.com/veganstraightedge/ComicInfoComicVine.swift.git", from: "0.3.0")
 ]
 ```
 
@@ -30,6 +30,8 @@ let updated = issue.fillingBlanks(from: found)
 - It searches every series whose name matches, so a recent series with a common name isn't missed, and ranks the matches by series name, then cover year.
 - `issue(for:)` reads the issue and its series: title, cover year and month, publisher, issue count, summary (as plain text), credits by role, characters, teams, locations, story arcs, and the issue's Comic Vine page as its web link.
 - `issue(at:)` reads the same from an issue's Comic Vine page, such as `https://comicvine.gamespot.com/saga-1/4000-321297/`, with no search. It's `nil` for any other URL.
+- `recorder:` takes a `ComicInfo.ResponseRecorder`, such as [ComicInfoLocal.swift](https://github.com/veganstraightedge/ComicInfoLocal.swift)'s, and hands it each response Comic Vine answers with, as Comic Vine sent it. Its URL leaves the API key out. Refused requests and API errors aren't handed to it.
+- `ComicVine.issue(fromResponse:volumeResponse:)` reads a kept response for one issue, with its volume's, as `issue(for:)` would, with no network.
 
 ## Terms
 

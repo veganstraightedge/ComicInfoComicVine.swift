@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-02
+
+### Added
+
+- **`ComicVine(recorder:)`**: a `ComicInfo.ResponseRecorder`, handed each response Comic Vine answers with, as Comic Vine sent it, such as [ComicInfoLocal.swift](https://github.com/veganstraightedge/ComicInfoLocal.swift)'s, to keep. Its URL leaves the API key out. Refused requests and API errors aren't handed to it. Needs ComicInfo.swift 1.12.0.
+- **`ComicVine.issue(fromResponse:volumeResponse:)`**: the issue in a kept response for one issue, read with its volume's as `issue(for:)` reads it, with no network. Without the volume, the publisher and issue count are left out.
+
 ## [0.2.0] - 2026-11-28
 
 ### Added

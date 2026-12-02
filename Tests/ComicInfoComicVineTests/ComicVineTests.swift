@@ -85,6 +85,42 @@ struct ComicVineTests {
     }
   }
 
+  @Test func testAKeptResponseIsReadAsTheIssueWouldBe() async throws {
+    let match = try #require(try await comicVine.matches(for: issue).first)
+    let fetched = try await comicVine.issue(for: match)
+
+    let kept = try ComicVine.issue(
+      fromResponse: Self.fixture("issue_detail"), volumeResponse: Self.fixture("volume_detail"))
+
+    #expect(kept.series == fetched.series)
+    #expect(kept.number == fetched.number)
+    #expect(kept.count == fetched.count)
+    #expect(kept.publisher == fetched.publisher)
+    #expect(kept.writer == fetched.writer)
+    #expect(kept.summary == fetched.summary)
+    #expect(kept.webLinks == fetched.webLinks)
+  }
+
+  @Test func testAKeptIssueWithoutItsVolumeHasNoPublisherOrCount() throws {
+    let kept = try ComicVine.issue(fromResponse: Self.fixture("issue_detail"), volumeResponse: nil)
+
+    #expect(kept.series == "Cory Doctorow's Futuristic Tales of the Here and Now")
+    #expect(kept.title == "Anda's Game")
+    #expect(kept.publisher == nil)
+    #expect(kept.count == nil)
+  }
+
+  @Test func testAKeptErrorResponseIsComicVinesError() {
+    #expect(throws: ComicVineError.api("Invalid API Key")) {
+      try ComicVine.issue(fromResponse: Self.fixture("invalid_key"), volumeResponse: nil)
+    }
+  }
+
+  private static func fixture(_ name: String) throws -> Data {
+    let url = try #require(Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures"))
+    return try Data(contentsOf: url)
+  }
+
   @Test func testCreditsGoToTheirRoles() async throws {
     let match = try #require(try await comicVine.matches(for: issue).first)
     let found = try await comicVine.issue(for: match)

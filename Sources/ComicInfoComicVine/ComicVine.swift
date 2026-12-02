@@ -79,6 +79,22 @@ public struct ComicVine: ComicInfo.MetadataSource {
     return matches.ranked(for: issue)
   }
 
+  /// The issue in a response Comic Vine answered with for one issue, `issue/4000-<id>/`, such as
+  /// one a recorder kept, read with its volume's response as `issue(for:)` reads it, with no
+  /// network.
+  ///
+  /// The volume has the publisher, issue count and series name; without it, they're left out, but
+  /// for the name the issue gives its volume.
+  public static func issue(fromResponse body: Data, volumeResponse: Data?) throws -> ComicInfo.Issue {
+    let found: Responses.Issue = try Client.results(body)
+    let volume: Responses.Volume =
+      try volumeResponse.map(Client.results)
+      ?? Responses.Volume(
+        countOfIssues: nil, id: found.volume.id, name: found.volume.name, publisher: nil,
+        siteDetailUrl: found.volume.siteDetailUrl, startYear: nil)
+    return IssueMapping(issue: found, volume: volume).issue
+  }
+
   public func issue(for match: ComicInfo.Match) async throws -> ComicInfo.Issue {
     guard let id = Int(match.id) else { throw ComicVineError.api("No issue with the ID \(match.id)") }
     return try await issue(id: id)
