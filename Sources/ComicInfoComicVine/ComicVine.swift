@@ -27,8 +27,14 @@ public struct ComicVine: ComicInfo.MetadataSource {
   ///   - apiKey: The account's Comic Vine API key.
   ///   - userAgent: Names the app, such as "MyApp/1.0". Comic Vine refuses generic HTTP clients.
   ///   - session: The URL session requests are made with.
-  public init(apiKey: String, userAgent: String, session: URLSession = .shared) {
-    client = Client(apiKey: apiKey, userAgent: userAgent, session: session)
+  ///   - recorder: Handed each response Comic Vine answers with, as Comic Vine sent it, such as to
+  ///     keep it on disk. Its URL leaves the API key out. Refused requests and API errors aren't
+  ///     handed to it.
+  public init(
+    apiKey: String, userAgent: String, session: URLSession = .shared,
+    recorder: (any ComicInfo.ResponseRecorder)? = nil
+  ) {
+    client = Client(apiKey: apiKey, userAgent: userAgent, session: session, recorder: recorder)
   }
 
   public func missingDetails(for issue: ComicInfo.Issue) -> String? {
