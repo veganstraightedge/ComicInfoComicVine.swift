@@ -16,7 +16,7 @@ let package = Package(
     )
   ],
   dependencies: [
-    .package(url: "https://github.com/veganstraightedge/ComicInfo.swift.git", from: "1.11.0"),
+    .package(url: "https://github.com/veganstraightedge/ComicInfo.swift.git", from: "1.12.0"),
     .package(url: "https://github.com/scinfu/SwiftSoup.git", from: "2.14.4"),
   ],
   targets: [

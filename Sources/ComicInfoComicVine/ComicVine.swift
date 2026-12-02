@@ -27,8 +27,14 @@ public struct ComicVine: ComicInfo.MetadataSource {
   ///   - apiKey: The account's Comic Vine API key.
   ///   - userAgent: Names the app, such as "MyApp/1.0". Comic Vine refuses generic HTTP clients.
   ///   - session: The URL session requests are made with.
-  public init(apiKey: String, userAgent: String, session: URLSession = .shared) {
-    client = Client(apiKey: apiKey, userAgent: userAgent, session: session)
+  ///   - recorder: Handed each response Comic Vine answers with, as Comic Vine sent it, such as to
+  ///     keep it on disk. Its URL leaves the API key out. Refused requests and API errors aren't
+  ///     handed to it.
+  public init(
+    apiKey: String, userAgent: String, session: URLSession = .shared,
+    recorder: (any ComicInfo.ResponseRecorder)? = nil
+  ) {
+    client = Client(apiKey: apiKey, userAgent: userAgent, session: session, recorder: recorder)
   }
 
   public func missingDetails(for issue: ComicInfo.Issue) -> String? {
@@ -71,6 +77,22 @@ public struct ComicVine: ComicInfo.MetadataSource {
       Self.match(found, in: volumesByID[found.volume.id])
     }
     return matches.ranked(for: issue)
+  }
+
+  /// The issue in a response Comic Vine answered with for one issue, `issue/4000-<id>/`, such as
+  /// one a recorder kept, read with its volume's response as `issue(for:)` reads it, with no
+  /// network.
+  ///
+  /// The volume has the publisher, issue count and series name; without it, they're left out, but
+  /// for the name the issue gives its volume.
+  public static func issue(fromResponse body: Data, volumeResponse: Data?) throws -> ComicInfo.Issue {
+    let found: Responses.Issue = try Client.results(body)
+    let volume: Responses.Volume =
+      try volumeResponse.map(Client.results)
+      ?? Responses.Volume(
+        countOfIssues: nil, id: found.volume.id, name: found.volume.name, publisher: nil,
+        siteDetailUrl: found.volume.siteDetailUrl, startYear: nil)
+    return IssueMapping(issue: found, volume: volume).issue
   }
 
   public func issue(for match: ComicInfo.Match) async throws -> ComicInfo.Issue {

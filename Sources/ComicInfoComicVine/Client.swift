@@ -3,6 +3,7 @@
 // ComicInfoComicVine
 //
 
+import ComicInfo
 import Foundation
 
 /// Calls the Comic Vine API with one API key.
@@ -18,6 +19,8 @@ struct Client: Sendable {
   let apiKey: String
   let userAgent: String
   let session: URLSession
+  /// Handed each response read without error, with its URL without the API key, or `nil`.
+  let recorder: (any ComicInfo.ResponseRecorder)?
 
   /// The series whose names match `query`, best first; Comic Vine stops at 10.
   func searchVolumes(_ query: String) async throws -> [Responses.Volume] {
@@ -69,17 +72,29 @@ struct Client: Sendable {
 
   /// Calls one API resource and decodes its results.
   private func get<Results: Decodable>(_ path: String, _ parameters: [String: String]) async throws -> Results {
-    let parameters = parameters.merging(["api_key": apiKey, "format": "json"]) { _, added in added }
-    var components = URLComponents(url: Self.baseURL.appending(path: path), resolvingAgainstBaseURL: false)!
-    components.queryItems = parameters.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
-
-    var request = URLRequest(url: components.url!)
+    let asked = parameters.merging(["format": "json"]) { _, added in added }
+    var request = URLRequest(url: Self.url(path, asked.merging(["api_key": apiKey]) { _, added in added }))
     request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
     let (data, response) = try await session.data(for: request)
 
     if let response = response as? HTTPURLResponse, response.statusCode != 200 {
       throw ComicVineError.httpStatus(response.statusCode)
     }
+    let results: Results = try Self.results(data)
+    // The URL as asked for, but without the API key: it's a secret.
+    try recorder?.record(url: Self.url(path, asked), body: data)
+    return results
+  }
+
+  /// The API URL of `path`, asking with `parameters`, sorted.
+  private static func url(_ path: String, _ parameters: [String: String]) -> URL {
+    var components = URLComponents(url: baseURL.appending(path: path), resolvingAgainstBaseURL: false)!
+    components.queryItems = parameters.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
+    return components.url!
+  }
+
+  /// A Comic Vine response's results, decoded, or its error.
+  static func results<Results: Decodable>(_ data: Data) throws -> Results {
     let decoder = JSONDecoder()
     decoder.keyDecodingStrategy = .convertFromSnakeCase
     // The status is read first: an error response's results are an empty list, whatever was asked for.
